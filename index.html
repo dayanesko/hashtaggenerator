@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Automatic Hashtag Generator</title>
+<meta name="claude:search" content="Project website for an Automatic Hashtag Generator, a university Natural Language Processing project in Python. It explains the pipeline, shows an interactive calculator for how many hashtags a text gets, example output, evaluation plan and team roles. Similar to a keyword extraction or tag suggestion tool page.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#faf7f2;--card:#fff;--ink:#1c1b19;--mute:#6b665d;--line:#e6dfd3;--acc:#c2410c;--accbg:#fde8dc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16140f;--card:#201d17;--ink:#f1ece4;--mute:#a39d90;--line:#352f25;--acc:#fb923c;--accbg:#3a2616;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16140f;--card:#201d17;--ink:#f1ece4;--mute:#a39d90;--line:#352f25;--acc:#fb923c;--accbg:#3a2616;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:0 20px 64px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+h1{font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:-.02em}
+h2{font-size:1.7rem;margin-bottom:12px}
+section{padding:44px 0 0}
+.hero{padding-top:56px}
+.lead{font-size:1.15rem;color:var(--mute);max-width:620px;margin:16px 0 0}
+.eyebrow{color:var(--acc);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.quote{font-family:Georgia,serif;font-size:1.2rem;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--accbg);color:var(--acc);border-radius:999px;padding:4px 14px;font-weight:600;font-size:.95rem}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;counter-reset:s;padding:0;list-style:none;margin:0}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:block;color:var(--acc);font:700 1.6rem Georgia,serif}
+.steps b{display:block}
+.steps span,.mute{color:var(--mute);font-size:.95rem}
+.calc{display:grid;gap:16px}
+label{display:flex;justify-content:space-between;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.big{font:700 3.4rem/1 Georgia,serif;color:var(--acc)}
+.bar{display:flex;gap:4px;height:12px}
+.bar i{flex:1;border-radius:3px;background:var(--line)}
+.bar i.on{background:var(--acc)}
+ul.plain{padding-left:20px;margin:0}
+ul.plain li{margin:6px 0}
+pre{margin:0;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:.9rem}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.team h3{margin:0 0 4px;font-size:1.05rem}
+.team p{margin:0;color:var(--mute);font-size:.95rem}
+footer{margin-top:56px;color:var(--mute);font-size:.9rem;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+  <div class="eyebrow">Introduction to Natural Language Processing</div>
+  <h1>Hashtags that name the topic.</h1>
+  <p class="lead">Paste an English text and get hashtags built from its most important words and phrases. No generative AI: just grammar analysis, phrase counting and ranking.</p>
+  <div class="card" style="margin-top:28px">
+    <p class="quote">“I love white chocolate, but I hate dark chocolate.”</p>
+    <div class="chips"><span class="chip">#LoveWhiteChocolate</span><span class="chip">#HateDarkChocolate</span><span class="chip">#WhiteChocolate</span><span class="chip">#DarkChocolate</span></div>
+    <p class="mute" style="margin:12px 0 0">Opinions stay attached to the right thing, so “hate dark chocolate” never turns into “hate chocolate”.</p>
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Clean</b><span>Remove links, e-mails and @mentions.</span></li>
+    <li><b>Analyse</b><span>spaCy tags each word and finds its base form, so “student” and “students” count together.</span></li>
+    <li><b>Find phrases</b><span>All 1–3 word noun phrases, plus opinion phrases such as “love white chocolate”.</span></li>
+    <li><b>Rank</b><span>Frequency in the text × rarity in general English, with a bonus for the opening sentence, repeated topics and names.</span></li>
+    <li><b>Remove overlap</b><span>“climate change” replaces a one-off “global climate change”; “AI” joins “artificial intelligence”.</span></li>
+    <li><b>Format</b><span>Capitalise, join and remove duplicates: #MachineLearning.</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2>How many hashtags?</h2>
+  <p class="mute" style="margin-top:0">The number depends on how many different ideas a text contains, not on how long it is. A long text that repeats one word gets few hashtags. Try it:</p>
+  <div class="card calc">
+    <div><label for="u"><span>Unique content words</span><span id="uv">40</span></label><input id="u" type="range" min="0" max="250" value="40"></div>
+    <div><label for="p"><span>Unique 2–3 word phrases</span><span id="pv">25</span></label><input id="p" type="range" min="0" max="250" value="25"></div>
+    <div><div class="big" id="n">9</div><div class="mute">hashtags (maximum 12)</div></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="mute">hashtags = min(12, ⌈√(words + phrases)⌉ + 1). Texts over 500 words still work, with a warning.</div>
+  </div>
+</section>
+
+<section>
+  <h2>Choose your own number</h2>
+  <p>The interface has a slider for the exact number of hashtags. If the text does not contain enough distinct ideas, the app says so instead of padding the list with weak hashtags.</p>
+</section>
+
+<section>
+  <h2>Evaluation</h2>
+  <ul class="plain">
+    <li>20 English texts on five topics, each with reference hashtags chosen by hand before seeing any output.</li>
+    <li>Grammar-based method compared with a TF-IDF baseline: precision, recall, F1 and processing time.</li>
+    <li>Qualitative rating of relevance, readability and redundancy on a 1–5 scale.</li>
+  </ul>
+  <p class="mute">Results will be added after the evaluation run.</p>
+</section>
+
+<section>
+  <h2>Run it</h2>
+<pre>pip install -r requirements.txt
+streamlit run app.py        # web interface
+python -m unittest -v       # tests</pre>
+  <p class="mute">Python 3.10–3.12. The live demo needs Python, so it runs locally or on Streamlit Community Cloud rather than on this page.</p>
+</section>
+
+<section>
+  <h2>Team</h2>
+  <div class="team">
+    <div class="card"><h3>Dayana Radnaeva</h3><p>Text preprocessing, input quality, dataset preparation.</p></div>
+    <div class="card"><h3>Kamshat Kadyrova</h3><p>Keyword extraction, method comparison, error analysis.</p></div>
+    <div class="card"><h3>Elizaveta Bochkareva</h3><p>Hashtag generation, interface, repository.</p></div>
+  </div>
+</section>
+<footer>Introduction to Natural Language Processing · Python, spaCy, wordfreq, scikit-learn, Streamlit</footer>
+</main>
+<script>
+(function(){
+  var u=document.getElementById("u"),p=document.getElementById("p"),bar=document.getElementById("bar");
+  for(var i=0;i<12;i++){bar.appendChild(document.createElement("i"));}
+  function update(){
+    var w=+u.value,ph=+p.value,n=w===0?0:Math.min(12,Math.ceil(Math.sqrt(w+ph))+1);
+    document.getElementById("uv").textContent=w;
+    document.getElementById("pv").textContent=ph;
+    document.getElementById("n").textContent=n;
+    Array.prototype.forEach.call(bar.children,function(el,i){el.className=i<n?"on":"";});
+  }
+  u.addEventListener("input",update);p.addEventListener("input",update);update();
+})();
+</script>
+</body>
+</html>
